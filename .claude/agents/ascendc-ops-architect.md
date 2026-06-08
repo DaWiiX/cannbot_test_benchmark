@@ -1,0 +1,1 @@
+/mnt/workspace/gitCode/cann/cannbot-skills/plugins-official/ops-registry-invoke/agents/ascendc-ops-architect.md

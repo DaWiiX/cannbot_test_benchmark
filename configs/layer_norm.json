@@ -1,0 +1,17 @@
+{
+    "name": "layer_norm",
+    "official_api": "aclnnLayerNorm",
+    "custom_api": "aclnnLayerNormCustom",
+    "flops_per_element": 15,
+    "default_iterations": 100,
+    "default_warmup": 10,
+    "test_shapes": [
+        {"input_shape": [1024, 1024], "normalized_shape": [1024], "desc": "小hidden标准场景"},
+        {"input_shape": [4096, 1024], "normalized_shape": [1024], "desc": "大batch小hidden"},
+        {"input_shape": [8192, 1024], "normalized_shape": [1024], "desc": "极端大batch"},
+        {"input_shape": [1024, 4096], "normalized_shape": [4096], "desc": "大hidden"},
+        {"input_shape": [4096, 4096], "normalized_shape": [4096], "desc": "大batch大hidden"},
+        {"input_shape": [1, 67108864], "normalized_shape": [67108864], "desc": "极端单batch"},
+        {"input_shape": [65536, 1024], "normalized_shape": [1024], "desc": "极端大batch极大元素"}
+    ]
+}

@@ -1,0 +1,1399 @@
+{
+  "timestamp": "20260608_163423",
+  "models": {
+    "deepseek-v4-pro": {
+      "gelu": {
+        "shapes": [
+          {
+            "file": "shape_000_1024.json",
+            "results": [
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "1024",
+                "elems": 1024,
+                "avg_ms": 0.0327,
+                "min_ms": 0.025,
+                "max_ms": 0.0529,
+                "first_call_ms": 0.0026,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.31,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "1024",
+                "elems": 1024,
+                "avg_ms": 0.0239,
+                "min_ms": 0.0183,
+                "max_ms": 0.0272,
+                "first_call_ms": 0.0264,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.43,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_001_16384.json",
+            "results": [
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "16384",
+                "elems": 16384,
+                "avg_ms": 0.0293,
+                "min_ms": 0.0237,
+                "max_ms": 0.0343,
+                "first_call_ms": 0.0027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 5.6,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "16384",
+                "elems": 16384,
+                "avg_ms": 0.0219,
+                "min_ms": 0.0167,
+                "max_ms": 0.0273,
+                "first_call_ms": 0.0191,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 7.47,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_002_262144.json",
+            "results": [
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "262144",
+                "elems": 262144,
+                "avg_ms": 0.0331,
+                "min_ms": 0.0292,
+                "max_ms": 0.0469,
+                "first_call_ms": 0.0026,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 79.09,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "262144",
+                "elems": 262144,
+                "avg_ms": 0.0316,
+                "min_ms": 0.0287,
+                "max_ms": 0.0392,
+                "first_call_ms": 0.0158,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 82.88,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_003_1048576.json",
+            "results": [
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "1048576",
+                "elems": 1048576,
+                "avg_ms": 0.0294,
+                "min_ms": 0.0235,
+                "max_ms": 0.0353,
+                "first_call_ms": 0.0029,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 356.87,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "1048576",
+                "elems": 1048576,
+                "avg_ms": 0.0529,
+                "min_ms": 0.0506,
+                "max_ms": 0.0545,
+                "first_call_ms": 0.0346,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 198.19,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_004_4194304.json",
+            "results": [
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "4194304",
+                "elems": 4194304,
+                "avg_ms": 0.0357,
+                "min_ms": 0.0016,
+                "max_ms": 0.0626,
+                "first_call_ms": 0.0025,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1175.02,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "4194304",
+                "elems": 4194304,
+                "avg_ms": 0.1297,
+                "min_ms": 0.1134,
+                "max_ms": 0.1422,
+                "first_call_ms": 0.1134,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 323.5,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_005_16777216.json",
+            "results": [
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "16777216",
+                "elems": 16777216,
+                "avg_ms": 0.0347,
+                "min_ms": 0.0319,
+                "max_ms": 0.0445,
+                "first_call_ms": 0.003,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 4838.03,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "16777216",
+                "elems": 16777216,
+                "avg_ms": 0.4482,
+                "min_ms": 0.4414,
+                "max_ms": 0.4553,
+                "first_call_ms": 0.4329,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 374.3,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_006_67108864.json",
+            "results": [
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "67108864",
+                "elems": 67108864,
+                "avg_ms": 0.0246,
+                "min_ms": 0.0153,
+                "max_ms": 0.0339,
+                "first_call_ms": 0.0028,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 27312.1,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "gelu",
+                "project": "",
+                "shape": "67108864",
+                "elems": 67108864,
+                "avg_ms": 1.7159,
+                "min_ms": 1.7126,
+                "max_ms": 1.735,
+                "first_call_ms": 1.7128,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 391.11,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          }
+        ]
+      },
+      "layernorm": {
+        "shapes": [
+          {
+            "file": "shape_000_1024x1024_n1024.json",
+            "results": [
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "1024,1024",
+                "elems": 1048576,
+                "avg_ms": 0.0334,
+                "min_ms": 0.0234,
+                "max_ms": 0.0422,
+                "first_call_ms": 0.0026,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 470.82,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "1024,1024",
+                "elems": 1048576,
+                "avg_ms": 0.0447,
+                "min_ms": 0.0354,
+                "max_ms": 0.0478,
+                "first_call_ms": 0.0318,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 352.1,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_001_4096x1024_n1024.json",
+            "results": [
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "4096,1024",
+                "elems": 4194304,
+                "avg_ms": 0.0238,
+                "min_ms": 0.0139,
+                "max_ms": 0.0285,
+                "first_call_ms": 0.0027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2640.02,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "4096,1024",
+                "elems": 4194304,
+                "avg_ms": 0.0343,
+                "min_ms": 0.0255,
+                "max_ms": 0.0365,
+                "first_call_ms": 0.0172,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1833.29,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_002_8192x1024_n1024.json",
+            "results": [
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "8192,1024",
+                "elems": 8388608,
+                "avg_ms": 0.0424,
+                "min_ms": 0.026,
+                "max_ms": 0.0496,
+                "first_call_ms": 0.0027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2968.91,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "8192,1024",
+                "elems": 8388608,
+                "avg_ms": 0.0571,
+                "min_ms": 0.0266,
+                "max_ms": 0.0827,
+                "first_call_ms": 0.0025,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2203.41,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_003_1024x4096_n4096.json",
+            "results": [
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "1024,4096",
+                "elems": 4194304,
+                "avg_ms": 0.0323,
+                "min_ms": 0.0255,
+                "max_ms": 0.0429,
+                "first_call_ms": 0.0027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1945.14,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "1024,4096",
+                "elems": 4194304,
+                "avg_ms": 0.0396,
+                "min_ms": 0.0259,
+                "max_ms": 0.0673,
+                "first_call_ms": 0.0026,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1589.64,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_004_4096x4096_n4096.json",
+            "results": [
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "4096,4096",
+                "elems": 16777216,
+                "avg_ms": 0.0222,
+                "min_ms": 0.0149,
+                "max_ms": 0.0279,
+                "first_call_ms": 0.0027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 11360.98,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "4096,4096",
+                "elems": 16777216,
+                "avg_ms": 0.0305,
+                "min_ms": 0.0158,
+                "max_ms": 0.0376,
+                "first_call_ms": 0.0025,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 8261.32,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_005_1x67108864_n67108864.json",
+            "results": [
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "1,67108864",
+                "elems": 67108864,
+                "avg_ms": 0.0306,
+                "min_ms": 0.025,
+                "max_ms": 0.0392,
+                "first_call_ms": 0.0026,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 32901.28,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "1,67108864",
+                "elems": 67108864,
+                "avg_ms": 35.9002,
+                "min_ms": 35.7772,
+                "max_ms": 36.0707,
+                "first_call_ms": 35.9686,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 28.04,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_006_65536x1024_n1024.json",
+            "results": [
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "65536,1024",
+                "elems": 67108864,
+                "avg_ms": 0.0267,
+                "min_ms": 0.0199,
+                "max_ms": 0.0326,
+                "first_call_ms": 0.0267,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 37736.16,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "layer_norm",
+                "project": "",
+                "shape": "65536,1024",
+                "elems": 67108864,
+                "avg_ms": 0.0402,
+                "min_ms": 0.0339,
+                "max_ms": 0.0467,
+                "first_call_ms": 0.0026,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 25028.17,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          }
+        ]
+      },
+      "matmul": {
+        "shapes": [
+          {
+            "file": "shape_000_1024x1024x1024.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1024xK1024xN1024",
+                "elems": 1048576,
+                "avg_ms": 0.0275,
+                "min_ms": 0.023,
+                "max_ms": 0.0335,
+                "first_call_ms": 0.0029,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 78159.79,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1024xK1024xN1024",
+                "elems": 1048576,
+                "avg_ms": 0.0375,
+                "min_ms": 0.029,
+                "max_ms": 0.0516,
+                "first_call_ms": 0.0255,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 57296.79,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_001_2048x1024x2048.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M2048xK1024xN2048",
+                "elems": 4194304,
+                "avg_ms": 0.0299,
+                "min_ms": 0.0263,
+                "max_ms": 0.0368,
+                "first_call_ms": 0.0028,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 286947.56,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M2048xK1024xN2048",
+                "elems": 4194304,
+                "avg_ms": 0.056,
+                "min_ms": 0.0427,
+                "max_ms": 0.0685,
+                "first_call_ms": 0.0426,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 153367.35,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_002_4096x4096x4096.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M4096xK4096xN4096",
+                "elems": 16777216,
+                "avg_ms": 0.0228,
+                "min_ms": 0.015,
+                "max_ms": 0.0264,
+                "first_call_ms": 0.0027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 6026262.18,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M4096xK4096xN4096",
+                "elems": 16777216,
+                "avg_ms": 0.5049,
+                "min_ms": 0.5037,
+                "max_ms": 0.5058,
+                "first_call_ms": 0.5038,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 272203.06,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_003_8192x1024x8192.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M8192xK1024xN8192",
+                "elems": 67108864,
+                "avg_ms": 0.0258,
+                "min_ms": 0.0151,
+                "max_ms": 0.0321,
+                "first_call_ms": 0.0027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 5334442.76,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M8192xK1024xN8192",
+                "elems": 67108864,
+                "avg_ms": 0.4967,
+                "min_ms": 0.4938,
+                "max_ms": 0.5021,
+                "first_call_ms": 0.4953,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 276697.96,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_004_1x4096x4096.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1xK4096xN4096",
+                "elems": 4096,
+                "avg_ms": 0.0241,
+                "min_ms": 0.0149,
+                "max_ms": 0.0357,
+                "first_call_ms": 0.0027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1391.02,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1xK4096xN4096",
+                "elems": 4096,
+                "avg_ms": 0.0317,
+                "min_ms": 0.0296,
+                "max_ms": 0.0329,
+                "first_call_ms": 0.0204,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1059.54,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_005_1024x1x1024.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1024xK1xN1024",
+                "elems": 1048576,
+                "avg_ms": 0.0268,
+                "min_ms": 0.0193,
+                "max_ms": 0.0347,
+                "first_call_ms": 0.0029,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 78.28,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1024xK1xN1024",
+                "elems": 1048576,
+                "avg_ms": 0.0227,
+                "min_ms": 0.0164,
+                "max_ms": 0.0291,
+                "first_call_ms": 0.0148,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 92.49,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_006_127x129x256.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M127xK129xN256",
+                "elems": 32512,
+                "avg_ms": 0.2803,
+                "min_ms": 0.2647,
+                "max_ms": 0.2897,
+                "first_call_ms": 0.2651,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 29.93,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M127xK129xN256",
+                "elems": 32512,
+                "avg_ms": 0.018,
+                "min_ms": 0.0143,
+                "max_ms": 0.029,
+                "first_call_ms": 0.0228,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 466.75,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          }
+        ]
+      },
+      "silu": {
+        "shapes": [
+          {
+            "file": "shape_000_1024.json",
+            "results": [
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "1024",
+                "elems": 1024,
+                "avg_ms": 1224.4523,
+                "min_ms": 1222.5435,
+                "max_ms": 1226.3665,
+                "first_call_ms": 1225.8379,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.0,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "1024",
+                "elems": 1024,
+                "avg_ms": 0.0176,
+                "min_ms": 0.0139,
+                "max_ms": 0.0239,
+                "first_call_ms": 0.0273,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.47,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_001_16384.json",
+            "results": [
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "16384",
+                "elems": 16384,
+                "avg_ms": 1224.8638,
+                "min_ms": 1223.3204,
+                "max_ms": 1226.0139,
+                "first_call_ms": 1224.0314,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.0,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "16384",
+                "elems": 16384,
+                "avg_ms": 0.0197,
+                "min_ms": 0.0137,
+                "max_ms": 0.0286,
+                "first_call_ms": 0.0212,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 6.64,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_002_262144.json",
+            "results": [
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "262144",
+                "elems": 262144,
+                "avg_ms": 1224.698,
+                "min_ms": 1221.686,
+                "max_ms": 1227.1785,
+                "first_call_ms": 1223.2047,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.0,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "262144",
+                "elems": 262144,
+                "avg_ms": 0.0271,
+                "min_ms": 0.0199,
+                "max_ms": 0.0439,
+                "first_call_ms": 0.0276,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 77.26,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_003_1048576.json",
+            "results": [
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "1048576",
+                "elems": 1048576,
+                "avg_ms": 1224.101,
+                "min_ms": 1222.5063,
+                "max_ms": 1225.4639,
+                "first_call_ms": 1223.9448,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.01,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "1048576",
+                "elems": 1048576,
+                "avg_ms": 0.0516,
+                "min_ms": 0.047,
+                "max_ms": 0.0577,
+                "first_call_ms": 0.0489,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 162.49,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_004_4194304.json",
+            "results": [
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "4194304",
+                "elems": 4194304,
+                "avg_ms": 1226.0623,
+                "min_ms": 1224.0781,
+                "max_ms": 1234.3455,
+                "first_call_ms": 1223.2925,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.03,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "4194304",
+                "elems": 4194304,
+                "avg_ms": 0.0274,
+                "min_ms": 0.0155,
+                "max_ms": 0.0358,
+                "first_call_ms": 0.0236,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1224.61,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_005_16777216.json",
+            "results": [
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "16777216",
+                "elems": 16777216,
+                "avg_ms": 1225.3976,
+                "min_ms": 1223.8142,
+                "max_ms": 1228.2792,
+                "first_call_ms": 1223.791,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.11,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "16777216",
+                "elems": 16777216,
+                "avg_ms": 0.0587,
+                "min_ms": 0.0578,
+                "max_ms": 0.0605,
+                "first_call_ms": 0.0469,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2285.98,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_006_67108864.json",
+            "results": [
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "67108864",
+                "elems": 67108864,
+                "avg_ms": 1224.1352,
+                "min_ms": 1222.9996,
+                "max_ms": 1225.4081,
+                "first_call_ms": 1222.3341,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 0.44,
+                "kernel_verified": false,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "silu",
+                "project": "",
+                "shape": "67108864",
+                "elems": 67108864,
+                "avg_ms": 0.2372,
+                "min_ms": 0.2311,
+                "max_ms": 0.2449,
+                "first_call_ms": 0.2346,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2263.5,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "glm": {
+      "matmul": {
+        "shapes": [
+          {
+            "file": "shape_000_1024x1024x1024.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1024xK1024xN1024",
+                "elems": 1048576,
+                "avg_ms": 0.8414,
+                "min_ms": 0.814,
+                "max_ms": 0.8574,
+                "first_call_ms": 0.8279,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2552.38,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1024xK1024xN1024",
+                "elems": 1048576,
+                "avg_ms": 0.0296,
+                "min_ms": 0.0222,
+                "max_ms": 0.0347,
+                "first_call_ms": 0.027,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 72484.82,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_001_2048x1024x2048.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M2048xK1024xN2048",
+                "elems": 4194304,
+                "avg_ms": 3.1207,
+                "min_ms": 3.1117,
+                "max_ms": 3.135,
+                "first_call_ms": 3.0906,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2752.6,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M2048xK1024xN2048",
+                "elems": 4194304,
+                "avg_ms": 0.0627,
+                "min_ms": 0.0571,
+                "max_ms": 0.0717,
+                "first_call_ms": 0.0439,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 137039.41,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_002_4096x4096x4096.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M4096xK4096xN4096",
+                "elems": 16777216,
+                "avg_ms": 47.4214,
+                "min_ms": 47.258,
+                "max_ms": 47.5464,
+                "first_call_ms": 47.3509,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2898.25,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M4096xK4096xN4096",
+                "elems": 16777216,
+                "avg_ms": 0.505,
+                "min_ms": 0.5031,
+                "max_ms": 0.5098,
+                "first_call_ms": 0.5055,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 272162.34,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_003_8192x1024x8192.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M8192xK1024xN8192",
+                "elems": 67108864,
+                "avg_ms": 50.555,
+                "min_ms": 50.3647,
+                "max_ms": 51.0247,
+                "first_call_ms": 50.3843,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 2718.6,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M8192xK1024xN8192",
+                "elems": 67108864,
+                "avg_ms": 0.5,
+                "min_ms": 0.4976,
+                "max_ms": 0.5065,
+                "first_call_ms": 0.4985,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 274877.91,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_004_1x4096x4096.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1xK4096xN4096",
+                "elems": 4096,
+                "avg_ms": 1.0679,
+                "min_ms": 1.0525,
+                "max_ms": 1.0875,
+                "first_call_ms": 1.0424,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 31.42,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1xK4096xN4096",
+                "elems": 4096,
+                "avg_ms": 0.031,
+                "min_ms": 0.0211,
+                "max_ms": 0.0487,
+                "first_call_ms": 0.0211,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1080.93,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_005_1024x1x1024.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1024xK1xN1024",
+                "elems": 1048576,
+                "avg_ms": 1.7467,
+                "min_ms": 1.7207,
+                "max_ms": 1.7787,
+                "first_call_ms": 1.719,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 1.2,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M1024xK1xN1024",
+                "elems": 1048576,
+                "avg_ms": 0.0264,
+                "min_ms": 0.0223,
+                "max_ms": 0.0316,
+                "first_call_ms": 0.0141,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 79.53,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          },
+          {
+            "file": "shape_006_127x129x256.json",
+            "results": [
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M127xK129xN256",
+                "elems": 32512,
+                "avg_ms": 0.0694,
+                "min_ms": 0.0669,
+                "max_ms": 0.0766,
+                "first_call_ms": 0.0442,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 120.81,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "custom"
+              },
+              {
+                "op_name": "matmul",
+                "project": "",
+                "shape": "M127xK129xN256",
+                "elems": 32512,
+                "avg_ms": 0.0215,
+                "min_ms": 0.0165,
+                "max_ms": 0.0276,
+                "first_call_ms": 0.0233,
+                "iters": 10,
+                "warmup": 3,
+                "gflops": 390.47,
+                "kernel_verified": true,
+                "accuracy_verified": false,
+                "accuracy_l2_ratio": 0.0,
+                "op_type": "official"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "ok": 1,
+    "skip": 0,
+    "fail": 0
+  }
+}

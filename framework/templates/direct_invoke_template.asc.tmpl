@@ -1,0 +1,478 @@
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
+// Licensed under CANN-2.0 License.
+//
+// ============================================================================
+// Direct Invoke Test Template ({{OP_NAME_UPPER}})
+// ============================================================================
+//
+// This is a TEMPLATE file. To use it:
+//
+//   1. Copy this file to:
+//        direct/{{OP_NAME}}/op_host/{{OP_NAME}}_perf.asc
+//
+//   2. Replace every {{PLACEHOLDER}} token below.
+//
+//   3. Adjust ComputeTiling() if the op needs more than 1 input / 1 output
+//      in UB (e.g. matmul, layernorm).
+//
+//   4. Make sure framework/common/golden_cpu.h provides a `{{GOLDEN_FUNC}}`
+//      function (add it there if it does not yet exist).
+//
+//   5. Build via the project's Direct Invoke build path (asc / ccec).
+//
+// ----------------------------------------------------------------------------
+// PLACEHOLDER CHECKLIST
+// ----------------------------------------------------------------------------
+//   {{OP_NAME}}        -- lower-case op name        (e.g. silu, gelu, matmul)
+//   {{OP_NAME_UPPER}}  -- upper-case op name        (e.g. SILU, GELU, MATMUL)
+//   {{KERNEL_CALL}}    -- the AscendC compute call inside the *_raw / *_tpipe
+//                         kernels, e.g.
+//                             AscendC::Silu<half, true>(yl, xl, cnt)
+//   {{REVERSE_CALL}}   -- a *different* compute call used by *_reverse kernel,
+//                         e.g.
+//                             AscendC::Adds(yl, xl, half(1.0f), int32_t(cnt))
+//                         The output must NOT match {{KERNEL_CALL}} so that
+//                         the "verify" mode can prove the kernel really ran.
+//   {{GOLDEN_FUNC}}    -- CPU-side golden function declared in golden_cpu.h,
+//                         e.g. silu_golden / gelu_golden / matmul_golden
+//   {{INPUT_INIT}}     -- host-side input data initialisation. Default:
+//                             float val = 0.001f + 4.999f * i / (n > 1 ? n - 1 : 1);
+//                             h_in[i] = FloatToHalf(val);
+// ----------------------------------------------------------------------------
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <cmath>
+
+#include "acl/acl.h"
+#include "kernel_operator.h"
+
+// Project-provided headers
+#include "../../../framework/common/golden_cpu.h"
+#include "../../../framework/common/verify.h"
+
+// ============================================================================
+// Constants
+// ============================================================================
+
+// UB safe limit: empirically 63488 may fail to alloc, 32768 is reliable.
+constexpr uint32_t BLOCK_LENGTH = 32768;
+constexpr int64_t  UB_ALIGN     = 128;
+constexpr uint64_t UB_SIZE_BYTES        = 256 * 1024;
+constexpr uint64_t SYSTEM_RESERVED_UB   = 8192;
+
+// ============================================================================
+// TilingParams (matches bench_test layout)
+// ============================================================================
+
+struct TilingParams {
+    int64_t dim0;
+    int64_t blockFormer;
+    int64_t blockNum;
+    int64_t ubFormer;
+    int64_t ubLoopOfFormerBlock;
+    int64_t ubTailOfFormerBlock;
+    int64_t ubLoopOfTailBlock;
+    int64_t ubTailOfTailBlock;
+    int64_t ubAlignedTailOfTailBlock;
+};
+
+// ============================================================================
+// Kernel A: {{OP_NAME}}_raw -- plain DataCopy + {{KERNEL_CALL}}, no Tpipe
+// ============================================================================
+
+__global__ __vector__ void {{OP_NAME}}_raw(__gm__ half* x, __gm__ half* y, int64_t n)
+{
+    AscendC::InitSocState();
+
+    AscendC::GlobalTensor<half> xGm, yGm;
+    xGm.SetGlobalBuffer(x, n);
+    yGm.SetGlobalBuffer(y, n);
+
+    AscendC::LocalMemAllocator<AscendC::Hardware::UB> ub;
+    AscendC::LocalTensor<half> xl = ub.Alloc<half, BLOCK_LENGTH>();
+    AscendC::LocalTensor<half> yl = ub.Alloc<half, BLOCK_LENGTH>();
+
+    int64_t off = static_cast<int64_t>(AscendC::GetBlockIdx()) * BLOCK_LENGTH;
+    if (off >= n) return;
+    int64_t cnt = n - off;
+    if (cnt > BLOCK_LENGTH) cnt = BLOCK_LENGTH;
+    uint32_t acnt = static_cast<uint32_t>(((cnt + UB_ALIGN - 1) / UB_ALIGN) * UB_ALIGN);
+    if (acnt > BLOCK_LENGTH) acnt = BLOCK_LENGTH;
+
+    AscendC::DataCopy(xl, xGm[off], acnt);
+    AscendC::PipeBarrier<PIPE_ALL>();
+    {{KERNEL_CALL}};
+    AscendC::PipeBarrier<PIPE_ALL>();
+    AscendC::DataCopy(yGm[off], yl, acnt);
+    AscendC::PipeBarrier<PIPE_ALL>();
+}
+
+// ============================================================================
+// Kernel V: {{OP_NAME}}_reverse -- deliberately does {{REVERSE_CALL}} instead
+// of the real op, so the verify mode can prove the kernel really executed.
+// ============================================================================
+
+__global__ __vector__ void {{OP_NAME}}_reverse(__gm__ half* x, __gm__ half* y, int64_t n)
+{
+    AscendC::InitSocState();
+
+    AscendC::GlobalTensor<half> xGm, yGm;
+    xGm.SetGlobalBuffer(x, n);
+    yGm.SetGlobalBuffer(y, n);
+
+    AscendC::LocalMemAllocator<AscendC::Hardware::UB> ub;
+    AscendC::LocalTensor<half> xl = ub.Alloc<half, BLOCK_LENGTH>();
+    AscendC::LocalTensor<half> yl = ub.Alloc<half, BLOCK_LENGTH>();
+
+    int64_t off = static_cast<int64_t>(AscendC::GetBlockIdx()) * BLOCK_LENGTH;
+    if (off >= n) return;
+    int64_t cnt = n - off;
+    if (cnt > BLOCK_LENGTH) cnt = BLOCK_LENGTH;
+    uint32_t acnt = static_cast<uint32_t>(((cnt + UB_ALIGN - 1) / UB_ALIGN) * UB_ALIGN);
+    if (acnt > BLOCK_LENGTH) acnt = BLOCK_LENGTH;
+
+    AscendC::DataCopy(xl, xGm[off], acnt);
+    AscendC::PipeBarrier<PIPE_ALL>();
+    {{REVERSE_CALL}};
+    AscendC::PipeBarrier<PIPE_ALL>();
+    AscendC::DataCopy(yGm[off], yl, acnt);
+    AscendC::PipeBarrier<PIPE_ALL>();
+}
+
+// ============================================================================
+// Kernel B: {{OP_NAME}}_tpipe -- Tpipe/TQue depth=1 pipeline
+// (mirrors custom-op design)
+// ============================================================================
+
+__global__ __vector__ void {{OP_NAME}}_tpipe(__gm__ half* x, __gm__ half* y,
+                                              TilingParams tiling)
+{
+    AscendC::InitSocState();
+
+    AscendC::TPipe pipe;
+    AscendC::TQue<AscendC::QuePosition::VECIN,  1> inQueueX;
+    AscendC::TQue<AscendC::QuePosition::VECOUT, 1> outQueue;
+
+    AscendC::GlobalTensor<half> srcGlobal, dstGlobal;
+    srcGlobal.SetGlobalBuffer(x, tiling.dim0);
+    dstGlobal.SetGlobalBuffer(y, tiling.dim0);
+
+    pipe.InitBuffer(inQueueX, 1, tiling.ubFormer * sizeof(half));
+    pipe.InitBuffer(outQueue, 1, tiling.ubFormer * sizeof(half));
+
+    int64_t coreOffset = tiling.blockFormer * AscendC::GetBlockIdx();
+    int64_t bIdx       = AscendC::GetBlockIdx();
+    bool    isLast     = (bIdx == tiling.blockNum - 1);
+
+    int64_t loopNum, tailCount;
+    if (isLast) {
+        int64_t blockTail = tiling.dim0 - (tiling.blockNum - 1) * tiling.blockFormer;
+        loopNum   = (blockTail + tiling.ubFormer - 1) / tiling.ubFormer;
+        tailCount = blockTail - (loopNum - 1) * tiling.ubFormer;
+    } else {
+        loopNum   = tiling.ubLoopOfFormerBlock;
+        tailCount = tiling.ubTailOfFormerBlock;
+    }
+
+    int64_t offset = coreOffset;
+    for (int64_t i = 0; i < loopNum; ++i) {
+        int64_t  cnt  = (i == loopNum - 1) ? tailCount : tiling.ubFormer;
+        uint32_t acnt = static_cast<uint32_t>(((cnt + 127) / 128) * 128);
+        if (acnt > tiling.ubFormer) acnt = tiling.ubFormer;
+
+        AscendC::LocalTensor<half> srcLocal = inQueueX.AllocTensor<half>();
+        AscendC::DataCopy(srcLocal, srcGlobal[offset], acnt);
+        inQueueX.EnQue(srcLocal);
+
+        AscendC::LocalTensor<half> yl = outQueue.AllocTensor<half>();
+        AscendC::LocalTensor<half> xl = inQueueX.DeQue<half>();
+        {{KERNEL_CALL}};
+        outQueue.EnQue<half>(yl);
+        inQueueX.FreeTensor(xl);
+
+        AscendC::LocalTensor<half> dstLocal = outQueue.DeQue<half>();
+        if (cnt == tiling.ubFormer) {
+            AscendC::DataCopy(dstGlobal[offset], dstLocal, acnt);
+        } else {
+            AscendC::DataCopyExtParams cp{
+                1, static_cast<uint32_t>(cnt * sizeof(half)), 0, 0, 0};
+            AscendC::DataCopyPad(dstGlobal[offset], dstLocal, cp);
+        }
+        outQueue.FreeTensor(dstLocal);
+        offset += cnt;
+    }
+}
+
+// ============================================================================
+// Host: ComputeTiling
+// ============================================================================
+
+static TilingParams ComputeTiling(int64_t dim0, int64_t coreNum, uint64_t ubSize) {
+    TilingParams t = {};
+    t.dim0 = dim0;
+    int64_t minBitsPerCore = 32768;
+    int64_t minDtypeBits   = 16;  // half = 2 bytes
+    int64_t coreCount = (dim0 * minDtypeBits + minBitsPerCore - 1) / minBitsPerCore;
+    coreCount = std::min(coreCount, coreNum);
+    coreCount = std::max(static_cast<int64_t>(1), coreCount);
+    t.blockFormer = ((dim0 + coreCount - 1) / coreCount + 511) / 512 * 512;
+    t.blockNum    = (dim0 + t.blockFormer - 1) / t.blockFormer;
+    int64_t usableUB    = ubSize - SYSTEM_RESERVED_UB;
+    int64_t alignFactor = 128;
+    int64_t maxElemNum  = usableUB / 4;  // 2 * sizeof(half), in+out
+    t.ubFormer = (maxElemNum / alignFactor) * alignFactor;
+    t.ubFormer = std::max(alignFactor, t.ubFormer);
+    if (t.ubFormer > 32768) t.ubFormer = 32768;
+    t.ubLoopOfFormerBlock     = (t.blockFormer + t.ubFormer - 1) / t.ubFormer;
+    t.ubTailOfFormerBlock     = t.blockFormer - (t.ubLoopOfFormerBlock - 1) * t.ubFormer;
+    int64_t blockTail         = dim0 - (t.blockNum - 1) * t.blockFormer;
+    t.ubLoopOfTailBlock       = (blockTail + t.ubFormer - 1) / t.ubFormer;
+    t.ubTailOfTailBlock       = blockTail - (t.ubLoopOfTailBlock - 1) * t.ubFormer;
+    t.ubAlignedTailOfTailBlock =
+        ((t.ubTailOfTailBlock + alignFactor - 1) / alignFactor) * alignFactor;
+    return t;
+}
+
+// ============================================================================
+// Host: CLI parsing
+// ============================================================================
+
+struct PerfConfig {
+    int64_t     shape      = 0;
+    int         iterations = 50;
+    int         warmup     = 5;
+    std::string mode       = "all";   // raw | tpipe | verify | all
+};
+
+static PerfConfig ParseArgs(int argc, char* argv[]) {
+    PerfConfig c;
+    if (argc < 2) {
+        std::cerr << "Usage: " << argv[0]
+                  << " <shape> [-i N] [-w N] [--mode raw|tpipe|verify|all]\n";
+        std::exit(1);
+    }
+    c.shape = std::stoll(argv[1]);
+    for (int i = 2; i < argc; ++i) {
+        std::string a = argv[i];
+        if      (a == "-i"     && i + 1 < argc) c.iterations = std::stoi(argv[++i]);
+        else if (a == "-w"     && i + 1 < argc) c.warmup     = std::stoi(argv[++i]);
+        else if (a == "--mode" && i + 1 < argc) c.mode       = argv[++i];
+    }
+    if (c.mode != "raw" && c.mode != "tpipe" &&
+        c.mode != "verify" && c.mode != "all") {
+        std::cerr << "Invalid --mode: " << c.mode
+                  << " (use raw|tpipe|verify|all)\n";
+        std::exit(1);
+    }
+    return c;
+}
+
+// ============================================================================
+// Host: per-mode runner
+// ============================================================================
+
+struct RunResult {
+    bool   ran               = false;
+    double avg_ms            = 0.0;
+    double min_ms            = 0.0;
+    double max_ms            = 0.0;
+    int    iters             = 0;
+    bool   kernel_verified   = false;
+    bool   accuracy_verified = false;
+    double accuracy_l2_ratio = 0.0;
+    bool   reverse_diverged  = false;
+};
+
+// Run a kernel `iter+warmup` times, measure latency, optionally compare
+// against the golden buffer. `is_reverse` switches to divergence verification.
+template <typename Launch>
+static RunResult RunKernel(Launch launch, int warmup, int iters,
+                           const std::vector<uint16_t>& golden,
+                           uint8_t* devOut, int64_t n,
+                           aclrtStream stream,
+                           bool is_reverse) {
+    RunResult r;
+    r.iters = iters;
+
+    for (int i = 0; i < warmup; ++i) {
+        launch();
+        aclrtSynchronizeStream(stream);
+    }
+
+    aclrtEvent ev0, ev1;
+    aclrtCreateEvent(&ev0);
+    aclrtCreateEvent(&ev1);
+
+    std::vector<double> lat;
+    lat.reserve(iters);
+    for (int i = 0; i < iters; ++i) {
+        aclrtRecordEvent(ev0, stream);
+        launch();
+        aclrtRecordEvent(ev1, stream);
+        aclrtSynchronizeStream(stream);
+        float ms = 0;
+        aclrtEventElapsedTime(&ms, ev0, ev1);
+        lat.push_back(ms);
+    }
+    aclrtDestroyEvent(ev0);
+    aclrtDestroyEvent(ev1);
+
+    double sum = 0, mn = lat[0], mx = lat[0];
+    for (double v : lat) { sum += v; if (v < mn) mn = v; if (v > mx) mx = v; }
+    r.avg_ms = sum / lat.size();
+    r.min_ms = mn;
+    r.max_ms = mx;
+    r.ran    = true;
+
+    // Copy back and verify
+    size_t bytes = static_cast<size_t>(n) * sizeof(uint16_t);
+    std::vector<uint16_t> hostOut(n);
+    aclrtMemcpy(hostOut.data(), bytes, devOut, bytes, ACL_MEMCPY_DEVICE_TO_HOST);
+
+    // Kernel-ran sanity: output not all-zero / all-NaN sentinel
+    for (int64_t i = 0; i < n; ++i) {
+        if (hostOut[i] != 0x7E00 && hostOut[i] != 0) {
+            r.kernel_verified = true;
+            break;
+        }
+    }
+
+    if (!is_reverse) {
+        // Compare to golden via L2 verifier (FP16 overload).
+        auto vr = cannbot::verify::VerifyL2(golden.data(), hostOut.data(), n);
+        r.accuracy_verified = vr.pass;
+        r.accuracy_l2_ratio = vr.l2_ratio;
+    } else {
+        // Verify: output should DIFFER from golden in > 95% of elements.
+        int64_t diff = 0;
+        for (int64_t i = 0; i < n; ++i) {
+            if (hostOut[i] != golden[i]) ++diff;
+        }
+        double ratio = 100.0 * static_cast<double>(diff) / static_cast<double>(n);
+        r.reverse_diverged = (ratio > 95.0);
+    }
+    return r;
+}
+
+// ============================================================================
+// Host: JSON emitter
+// ============================================================================
+
+static void EmitJson(const std::string& mode, int64_t shape,
+                     const PerfConfig& cfg, const RunResult& r) {
+    std::cout << "{"
+              << "\"op_name\":\"" << "{{OP_NAME}}" << "\""
+              << ",\"mode\":\""   << mode << "\""
+              << ",\"shape\":\""  << shape << "\""
+              << ",\"avg_ms\":"   << std::fixed << std::setprecision(4) << r.avg_ms
+              << ",\"min_ms\":"   << r.min_ms
+              << ",\"max_ms\":"   << r.max_ms
+              << ",\"iters\":"    << cfg.iterations
+              << ",\"warmup\":"   << cfg.warmup
+              << ",\"kernel_verified\":"   << (r.kernel_verified   ? "true" : "false")
+              << ",\"accuracy_verified\":" << (r.accuracy_verified ? "true" : "false")
+              << ",\"accuracy_l2_ratio\":" << r.accuracy_l2_ratio
+              << ",\"reverse_diverged\":"  << (r.reverse_diverged  ? "true" : "false")
+              << ",\"op_type\":\"direct\""
+              << "}" << std::endl;
+}
+
+// ============================================================================
+// main
+// ============================================================================
+
+int main(int argc, char* argv[]) {
+    using cannbot::golden::FloatToHalf;
+    using cannbot::golden::HalfToFloat;
+
+    PerfConfig cfg = ParseArgs(argc, argv);
+    int64_t n = cfg.shape;
+    if (n <= 0) { std::cerr << "shape must be > 0\n"; return 1; }
+
+    // ACL init
+    aclInit(nullptr);
+    int32_t deviceId = 0;
+    aclrtSetDevice(deviceId);
+
+    int64_t coreNum = 0;
+    aclrtGetDeviceInfo(deviceId, ACL_DEV_ATTR_VECTOR_CORE_NUM, &coreNum);
+    if (coreNum <= 0) coreNum = 8;
+
+    aclrtStream stream = nullptr;
+    aclrtCreateStream(&stream);
+
+    // Tiling
+    TilingParams tiling = ComputeTiling(n, coreNum, UB_SIZE_BYTES);
+    int64_t rawBlockNum = (n + BLOCK_LENGTH - 1) / BLOCK_LENGTH;
+
+    // Device buffers
+    size_t bytes = static_cast<size_t>(n) * sizeof(uint16_t);
+    uint8_t *devIn = nullptr, *devOut = nullptr;
+    aclrtMalloc((void**)&devIn,  bytes, ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc((void**)&devOut, bytes, ACL_MEM_MALLOC_HUGE_FIRST);
+
+    // Host inputs + golden via cannbot::golden::{{GOLDEN_FUNC}}
+    std::vector<uint16_t> h_in(n), golden(n);
+    std::vector<float>    f_in(n), f_out(n);
+    for (int64_t i = 0; i < n; ++i) {
+        // ----- {{INPUT_INIT}} -----
+        float val = 0.001f + 4.999f * static_cast<float>(i) /
+                    static_cast<float>(n > 1 ? n - 1 : 1);
+        h_in[i]   = FloatToHalf(val);
+        f_in[i]   = HalfToFloat(h_in[i]);
+    }
+    cannbot::golden::{{GOLDEN_FUNC}}(f_in.data(), f_out.data(), n);
+    for (int64_t i = 0; i < n; ++i) golden[i] = FloatToHalf(f_out[i]);
+
+    aclrtMemcpy(devIn, bytes, h_in.data(), bytes, ACL_MEMCPY_HOST_TO_DEVICE);
+
+    half* dIn  = reinterpret_cast<half*>(devIn);
+    half* dOut = reinterpret_cast<half*>(devOut);
+
+    // ---------------------------------------------------------------- raw
+    if (cfg.mode == "raw" || cfg.mode == "all") {
+        auto launch = [&]() {
+            {{OP_NAME}}_raw<<<rawBlockNum, nullptr, stream>>>(dIn, dOut, n);
+        };
+        auto r = RunKernel(launch, cfg.warmup, cfg.iterations,
+                           golden, devOut, n, stream, /*is_reverse=*/false);
+        EmitJson("raw", n, cfg, r);
+    }
+
+    // -------------------------------------------------------------- tpipe
+    if (cfg.mode == "tpipe" || cfg.mode == "all") {
+        auto launch = [&]() {
+            {{OP_NAME}}_tpipe<<<tiling.blockNum, nullptr, stream>>>(
+                dIn, dOut, tiling);
+        };
+        auto r = RunKernel(launch, cfg.warmup, cfg.iterations,
+                           golden, devOut, n, stream, /*is_reverse=*/false);
+        EmitJson("tpipe", n, cfg, r);
+    }
+
+    // ------------------------------------------------------------- verify
+    if (cfg.mode == "verify" || cfg.mode == "all") {
+        auto launch = [&]() {
+            {{OP_NAME}}_reverse<<<rawBlockNum, nullptr, stream>>>(dIn, dOut, n);
+        };
+        auto r = RunKernel(launch, cfg.warmup, cfg.iterations,
+                           golden, devOut, n, stream, /*is_reverse=*/true);
+        EmitJson("verify", n, cfg, r);
+    }
+
+    // Cleanup
+    aclrtFree(devIn);
+    aclrtFree(devOut);
+    aclrtDestroyStream(stream);
+    aclrtResetDevice(deviceId);
+    aclFinalize();
+    return 0;
+}

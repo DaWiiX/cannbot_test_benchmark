@@ -1,0 +1,17 @@
+{
+    "name": "silu",
+    "official_api": "aclnnSilu",
+    "custom_api": "aclnnSiluCustom",
+    "flops_per_element": 8,
+    "default_iterations": 100,
+    "default_warmup": 10,
+    "test_shapes": [
+        {"shape": [1024], "desc": "极小"},
+        {"shape": [16384], "desc": "小"},
+        {"shape": [262144], "desc": "中小"},
+        {"shape": [1048576], "desc": "中等"},
+        {"shape": [4194304], "desc": "中大"},
+        {"shape": [16777216], "desc": "大"},
+        {"shape": [67108864], "desc": "极大"}
+    ]
+}

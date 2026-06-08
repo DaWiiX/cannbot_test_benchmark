@@ -1,0 +1,35 @@
+{
+  "brand": "CANNBot",
+  "version": "1.0.1",
+  "team": "ops-registry-invoke",
+  "level": "project",
+  "tool": "claude",
+  "installed_skills": [
+    "ascendc-api-best-practices",
+    "ascendc-code-review",
+    "ascendc-crash-debug",
+    "ascendc-docs-gen",
+    "ascendc-docs-search",
+    "ascendc-env-check",
+    "ascendc-performance-best-practices",
+    "ascendc-precision-debug",
+    "ascendc-regbase-best-practice",
+    "ascendc-registry-invoke-template",
+    "ascendc-runtime-debug",
+    "ascendc-st-design",
+    "ascendc-tiling-design",
+    "ascendc-ut-develop",
+    "npu-arch",
+    "ops-precision-standard",
+    "ops-profiling",
+    "ops-registry-invoke-workflow"
+  ],
+  "installed_agents": [
+    "ascendc-ops-architect",
+    "ascendc-ops-developer",
+    "ascendc-ops-reviewer",
+    "ascendc-ops-tester"
+  ],
+  "brand_dir": "<repo>/.claude",
+  "install_time": "2026-06-07T06:22:21Z"
+}

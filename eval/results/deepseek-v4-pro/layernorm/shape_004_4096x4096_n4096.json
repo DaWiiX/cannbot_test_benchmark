@@ -1,0 +1,2 @@
+{"op_name":"layer_norm","project":"","shape":"4096,4096","elems":16777216,"avg_ms":0.0222,"min_ms":0.0149,"max_ms":0.0279,"first_call_ms":0.0027,"iters":10,"warmup":3,"gflops":11360.98,"kernel_verified":false,"accuracy_verified":false,"accuracy_l2_ratio":0.000000,"op_type":"custom"}
+{"op_name":"layer_norm","project":"","shape":"4096,4096","elems":16777216,"avg_ms":0.0305,"min_ms":0.0158,"max_ms":0.0376,"first_call_ms":0.0025,"iters":10,"warmup":3,"gflops":8261.32,"kernel_verified":false,"accuracy_verified":false,"accuracy_l2_ratio":0.000000,"op_type":"official"}

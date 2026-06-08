@@ -1,0 +1,30 @@
+# Build artifacts
+build/
+direct/build/
+bin/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+__pycache__/
+*.pyc
+*.o
+*.so
+*.a
+*.bin
+
+# Runtime perf data (大且会变)
+operators/*/docs/perf/round_*/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+eval/eval_*.log
+
+# External resources placeholder (keep only README)
+asc-devkit/*
+!asc-devkit/README.md

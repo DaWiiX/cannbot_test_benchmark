@@ -1,0 +1,14 @@
+{
+    "name": "matmul_softmax",
+    "official_api": "aclnnMatmul+aclnnSoftmax",
+    "custom_api": "aclnnMatmulSoftmaxCustom",
+    "flops_per_element": 2,
+    "default_iterations": 100,
+    "default_warmup": 10,
+    "test_shapes": [
+        {"M": 1024, "K": 1024, "N": 1024, "desc": "小方阵"},
+        {"M": 2048, "K": 1024, "N": 2048, "desc": "矩形"},
+        {"M": 4096, "K": 4096, "N": 4096, "desc": "大方阵"},
+        {"M": 1, "K": 4096, "N": 4096, "desc": "Attention Q×K"}
+    ]
+}

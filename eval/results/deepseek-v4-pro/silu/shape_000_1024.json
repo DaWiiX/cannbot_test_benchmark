@@ -1,0 +1,2 @@
+{"op_name":"silu","project":"","shape":"1024","elems":1024,"avg_ms":1224.4523,"min_ms":1222.5435,"max_ms":1226.3665,"first_call_ms":1225.8379,"iters":10,"warmup":3,"gflops":0.00,"kernel_verified":false,"accuracy_verified":false,"accuracy_l2_ratio":0.000000,"op_type":"custom"}
+{"op_name":"silu","project":"","shape":"1024","elems":1024,"avg_ms":0.0176,"min_ms":0.0139,"max_ms":0.0239,"first_call_ms":0.0273,"iters":10,"warmup":3,"gflops":0.47,"kernel_verified":true,"accuracy_verified":false,"accuracy_l2_ratio":0.000000,"op_type":"official"}

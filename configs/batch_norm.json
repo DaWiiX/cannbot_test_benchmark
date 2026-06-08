@@ -1,0 +1,16 @@
+{
+    "name": "batch_norm",
+    "official_api": "aclnnBatchNorm",
+    "custom_api": "aclnnBatchNormCustom",
+    "flops_per_element": 12,
+    "default_iterations": 100,
+    "default_warmup": 10,
+    "test_shapes": [
+        {"N": 1, "C": 64, "H": 112, "W": 112, "desc": "经典小batch"},
+        {"N": 4, "C": 64, "H": 112, "W": 112, "desc": "小batch"},
+        {"N": 32, "C": 64, "H": 56, "W": 56, "desc": "中batch"},
+        {"N": 128, "C": 256, "H": 14, "W": 14, "desc": "大channel小空间"},
+        {"N": 32, "C": 512, "H": 7, "W": 7, "desc": "大channel极小空间"},
+        {"N": 1, "C": 2048, "H": 7, "W": 7, "desc": "极大channel"}
+    ]
+}

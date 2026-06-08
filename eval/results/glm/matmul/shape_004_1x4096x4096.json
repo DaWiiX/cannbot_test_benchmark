@@ -1,0 +1,2 @@
+{"op_name":"matmul","project":"","shape":"M1xK4096xN4096","elems":4096,"avg_ms":1.0679,"min_ms":1.0525,"max_ms":1.0875,"first_call_ms":1.0424,"iters":10,"warmup":3,"gflops":31.42,"kernel_verified":true,"accuracy_verified":false,"accuracy_l2_ratio":0.000000,"op_type":"custom"}
+{"op_name":"matmul","project":"","shape":"M1xK4096xN4096","elems":4096,"avg_ms":0.0310,"min_ms":0.0211,"max_ms":0.0487,"first_call_ms":0.0211,"iters":10,"warmup":3,"gflops":1080.93,"kernel_verified":true,"accuracy_verified":false,"accuracy_l2_ratio":0.000000,"op_type":"official"}

@@ -1,0 +1,2 @@
+{"op_name":"gelu","project":"","shape":"4194304","elems":4194304,"avg_ms":0.0357,"min_ms":0.0016,"max_ms":0.0626,"first_call_ms":0.0025,"iters":10,"warmup":3,"gflops":1175.02,"kernel_verified":false,"accuracy_verified":false,"accuracy_l2_ratio":0.000000,"op_type":"custom"}
+{"op_name":"gelu","project":"","shape":"4194304","elems":4194304,"avg_ms":0.1297,"min_ms":0.1134,"max_ms":0.1422,"first_call_ms":0.1134,"iters":10,"warmup":3,"gflops":323.50,"kernel_verified":true,"accuracy_verified":false,"accuracy_l2_ratio":0.000000,"op_type":"official"}

@@ -1,0 +1,17 @@
+{
+    "name": "matmul",
+    "official_api": "aclnnMatmul",
+    "custom_api": "aclnnMatmulCustom",
+    "flops_per_element": 2,
+    "default_iterations": 100,
+    "default_warmup": 10,
+    "test_shapes": [
+        {"M": 1024, "K": 1024, "N": 1024, "desc": "方阵小"},
+        {"M": 2048, "K": 1024, "N": 2048, "desc": "矩形中"},
+        {"M": 4096, "K": 4096, "N": 4096, "desc": "方阵大"},
+        {"M": 8192, "K": 1024, "N": 8192, "desc": "极端M=N"},
+        {"M": 1, "K": 4096, "N": 4096, "desc": "向量×矩阵"},
+        {"M": 1024, "K": 1, "N": 1024, "desc": "矩阵×向量"},
+        {"M": 127, "K": 129, "N": 256, "desc": "NonAligned非对齐"}
+    ]
+}
