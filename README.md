@@ -1,306 +1,274 @@
-# CANN Operator Performance Benchmark
+# cannbot_test_benchmark
 
-通用、多维、可信的 NPU 算子性能评测框架（自定义算子 vs CANN 官方算子）。
+通用、多维、可信的 NPU 算子性能评测框架。
 
-## 快速上手（外部用户）
+在官方 `msprof op` + `perf_summary.py` 之上，叠加：
+- **CPU Golden 精度验证**（防 silent corruption）
+- **Reverse Kernel 反向验证**（防被路由到官方实现）
+- **理论耗时自动判定**（按 `.claude/skills/ops-profiling/SKILL.md` §4 三档规则）
+- **多算子综合报告**（跨算子横向对比 + 可信度评级）
 
-### 前置依赖
-1. CANN >= 9.0.0 已安装并 `source set_env.sh`
-2. Atlas A2/A3 NPU 硬件
-3. Python 3.8+
+## 三个评测入口
 
-### 构建
-```bash
-# 编译 aclnn perf 二进制（用于官方算子评测）
-bash build.sh
+| 场景 | 入口 | 说明 |
+|------|------|------|
+| 评测单个算子 | `bash run_unified.sh <op> <shape> --impl both` | 跑 official + custom，自动生成对比 markdown |
+| 评测多模型 vendor 算子 | `bash eval/eval_models.sh <model>` | 批量跑所有 shape，生成可信度筛选报告 |
+| 单独跑 aclnn 二进制 | `./build/bin/perf_<op>` | 最底层入口，输出单行 JSON，给 CI/脚本调用 |
 
-# 编译 Direct Invoke 二进制（用于 adv_api 自定义算子评测）
-cd direct && bash build_direct.sh && cd ..
-```
+## 前置依赖
 
-### 一键评测
-```bash
-# 评测单算子 (自定义 vs 官方)
-bash run_unified.sh silu 65536 --impl both
+- CANN >= 9.0.0（`source $ASCEND_HOME_PATH/set_env.sh`）
+- Atlas A2/A3 NPU
+- Python 3.8+
+- CMake 3.16+
 
-# 评测全部已编译算子
-bash run_unified.sh all --impl both
-```
-
-### 评测外部 vendor 算子
-参考 `eval/eval_models.sh`，需要：
-1. 设置 `EXT_PROJECTS_ROOT=/path/to/external/cannbot_test_claude_*`
-2. 跑 `bash eval/eval_models.sh <model_name>`
-3. 生成报告：`python3 eval/generate_report.py`
-
-## 目录结构
-
-```
-cannbot_test_benchmark/
-├── include/
-│   └── perf_common.h       # 公共头文件（NPU 计时器、执行验证、JSON 输出）
-├── src/
-│   ├── perf_gelu.cpp       # Gelu 性能测试程序
-│   ├── perf_silu.cpp       # Silu 性能测试程序
-│   ├── perf_layer_norm.cpp # LayerNorm 性能测试程序
-│   └── perf_matmul.cpp     # Matmul 性能测试程序
-├── configs/
-│   ├── gelu.json           # Gelu 测试配置
-│   ├── silu.json           # Silu 测试配置
-│   ├── layer_norm.json     # LayerNorm 测试配置
-│   └── matmul.json         # Matmul 测试配置
-├── scripts/
-│   └── benchmark_runner.py # Python 测试框架
-├── reports/                 # 性能报告输出目录
-├── build.sh                 # 构建脚本
-├── run_benchmark.sh         # 运行脚本
-└── CMakeLists.txt          # CMake 配置
-```
-
-## 使用方法
+## 快速上手
 
 ### 1. 构建
 
 ```bash
+# 编译 aclnn 二进制（src/perf_*.cpp → build/bin/perf_*）
 bash build.sh
+
+# 编译 Direct Invoke 二进制（direct/<op>/ → direct/build/<op>/<op>_direct）
+cd direct && bash build_direct.sh && cd ..
 ```
 
-### 2. 运行全部测试
+### 2. 评测单算子
 
 ```bash
-bash run_benchmark.sh
+# 自定义 vs 官方对比
+bash run_unified.sh silu 65536 --impl both
+
+# 仅评测官方
+bash run_unified.sh silu 65536 --impl official
+
+# 仅评测 Direct Invoke 自定义
+bash run_unified.sh silu 65536 --impl custom
+
+# 全部已编译算子
+bash run_unified.sh all --impl both
 ```
 
-### 3. 运行指定算子测试
+输出：`reports/compare_<op>_<timestamp>.md`、`reports/unified_<op>_<impl>_<timestamp>.md`
+
+### 3. 评测外部 vendor 算子（多模型批量）
+
+外部项目（如 `cannbot_test_claude_deepseek_silu`）必须先编译出 vendor `.run` 包。
 
 ```bash
-bash run_benchmark.sh --operators gelu,silu
+# 默认假设外部项目与本仓库平级
+export EXT_PROJECTS_ROOT=/path/to/parent_dir   # 含 cannbot_test_claude_*/ 的目录
+bash eval/eval_models.sh deepseek-v4-pro
 ```
 
-### 4. 单独运行某个测试程序
+输出：`eval/results/<model>/<op>/shape_*.json`，然后：
 
 ```bash
-# Gelu
-./build/bin/perf_gelu "67108864" 100 10
-
-# Silu
-./build/bin/perf_silu "67108864" 100 10
-
-# LayerNorm
-./build/bin/perf_layer_norm "1024,1024" "1024" 100 10
-
-# Matmul
-./build/bin/perf_matmul 1024 1024 1024 50 5
+python3 eval/generate_report.py
+# 输出: eval/eval_<timestamp>.md
 ```
 
-## 测试方法
+## 架构
 
-### Vendor Plugin 路由控制
-
-- **测试自定义算子**：保持 vendor 目录存在，`aclnnGelu` 会路由到 vendor 实现
-- **测试官方算子**：临时重命名 vendor 目录，`aclnnGelu` 会路由到 CANN 内置实现
-
-### NPU 端精确计时
-
-使用 `aclrtEvent` 进行 NPU 端计时，避免 Host 端计时受 CPU 调度影响：
-
-```cpp
-NpuTimer timer(stream);
-timer.Start();
-aclnnGelu(workspace, wsSize, executor, stream);
-timer.Stop();
-float ms = timer.ElapsedMs();
+```
+                   ┌─────────────────────────────────────┐
+                   │ Layer 4: 综合判定 (framework/common/) │
+                   │  - theoretical_time.py              │
+                   │  - parse_summary.py                 │
+                   │  - judge.py                         │
+                   │  - credibility.py                   │
+                   │  - unified_report.py                │
+                   └─────────────────────────────────────┘
+                                  ▲
+                                  │
+                   ┌─────────────────────────────────────┐
+                   │ Layer 3: 可信性验证                  │
+                   │  - golden_cpu.h (CPU FP32 ref)      │
+                   │  - verify.h (L2 比对)               │
+                   │  - REVERSE_KERNEL_GUIDE.md          │
+                   └─────────────────────────────────────┘
+                                  ▲
+                                  │
+                   ┌─────────────────────────────────────┐
+                   │ Layer 2: 性能采集（官方 msprof）       │
+                   │  - msprof op --warm-up=10           │
+                   │  - .claude/skills/ops-profiling/    │
+                   │      scripts/perf_summary.py        │
+                   └─────────────────────────────────────┘
+                                  ▲
+                                  │
+                   ┌─────────────────────────────────────┐
+                   │ Layer 1: 算子二进制                  │
+                   │  - aclnn 路径: build/bin/perf_*     │
+                   │    （src/perf_*.cpp 编译）           │
+                   │  - Direct Invoke: direct/build/...  │
+                   │    （direct/<op>/op_host/ 编译）    │
+                   └─────────────────────────────────────┘
 ```
 
-### Kernel 执行验证
+## 目录结构
 
-在输出缓冲区预填充标记值，验证 Kernel 确实执行：
-
-```cpp
-FillOutputMarkerFloat16(devOutput, bytes, stream);
-// ... 执行 Kernel ...
-bool verified = VerifyKernelExecutedFloat16(devOutput, bytes, elems, stream);
+```
+.
+├── README.md                       # 本文件
+├── CLAUDE.md                       # 给 Claude Code 用户的项目说明
+├── CMakeLists.txt                  # aclnn perf 二进制构建
+├── build.sh                        # 顶层构建脚本
+├── run_unified.sh                  # 主入口：单算子评测
+├── create_vendors.sh               # vendor 安装/卸载工具
+│
+├── .claude/                        # 官方 CANNBot skills (引用标准，不修改)
+│   └── skills/ops-profiling/       # 性能采集工作流
+│
+├── asc-devkit/                     # 官方算子示例占位
+│
+├── include/perf_common.h           # aclnn 测试公共头
+├── src/                            # aclnn API 测试源码
+│   ├── perf_silu.cpp
+│   ├── perf_gelu.cpp
+│   ├── perf_layer_norm.cpp
+│   ├── perf_matmul.cpp
+│   ├── perf_batch_norm.cpp
+│   ├── perf_matmul_softmax.cpp
+│   └── verify_accuracy.cpp
+│
+├── configs/                        # shape 配置
+│   ├── silu.json   ├── gelu.json
+│   ├── layer_norm.json   ├── matmul.json
+│   └── batch_norm.json   └── matmul_softmax.json
+│
+├── direct/                         # Direct Invoke 测试（adv_api 算子）
+│   ├── build_direct.sh
+│   ├── silu/   {op_host/, op_kernel/, CMakeLists.txt}
+│   ├── layernorm/
+│   └── matmul/
+│
+├── framework/                      # 我们的增量（可信性 + 判定）
+│   ├── common/
+│   │   ├── golden_cpu.h           # FP32 reference (silu/gelu/relu/matmul/layernorm)
+│   │   ├── verify.h               # L2 误差比对
+│   │   ├── run_msprof.sh          # msprof + perf_summary.py 薄包装
+│   │   ├── parse_summary.py       # summary.txt → JSON
+│   │   ├── theoretical_time.py    # 理论耗时计算
+│   │   ├── judge.py               # 性能档位 + 瓶颈分类
+│   │   ├── credibility.py         # 可信度评级
+│   │   └── unified_report.py      # 综合报告生成
+│   └── templates/
+│       ├── REVERSE_KERNEL_GUIDE.md
+│       └── direct_invoke_template.asc.tmpl
+│
+├── operators/                      # 性能数据归档（运行时生成）
+│   └── <op>/docs/perf/round_NNN/   # msprof 8 CSV + summary.txt
+│
+├── reports/                        # 报告输出（运行时生成，含 2 个示例）
+│   ├── unified_silu_official_*.md  # 单算子单实现示例
+│   └── compare_silu_*.md           # 官方 vs 自定义对比示例
+│
+└── eval/                           # 跨模型批量评测
+    ├── eval_models.sh
+    ├── generate_report.py
+    └── results/                    # 35 个 demo 数据点（含 deepseek/glm）
 ```
 
-## Unified Performance Evaluation Framework
+## 各组件接口
 
-> 在官方 `ops-profiling` skill 之上，叠加可信性验证 + 综合判定能力的算子性能评测框架。
+### `framework/common/` Python 模块
 
-### 设计原则
+```python
+# 解析 msprof summary.txt → JSON dict
+from parse_summary import parse
+data = parse("operators/silu/docs/perf/round_001/summary.txt")
+# data 包含 task_duration_us / vec_ratio / mte2_ratio / l2_total_hit_rate / ...
 
-**算子执行路径分流**（已通过实测验证）：
-- **TBE 路径**（gelu/relu/sigmoid/tanh/add/mul）→ vendor 路由 + `src/perf_<op>.cpp` 走 aclnn API
-- **adv_api 路径**（silu/matmul/layernorm/batchnorm/matmul_softmax/flash_attention）→ `direct/<op>/` Direct Invoke
+# 计算理论耗时
+from theoretical_time import estimate
+theo = estimate("elementwise", {"n": 65536}, "fp16")
+# theo = {"theoretical_us": 0.15, "bound_type": "memory", ...}
 
-> 为什么需要分流？因为 `vendor_verification_report.md` 已证实：vendor 路由对 adv_api 算子无效，必须用 Direct Invoke 才能拿到真实自定义 kernel 的性能数据。
+# 性能档位 + 瓶颈分类
+from judge import judge
+verdict = judge(data, theo)
+# verdict = {"performance_grade": "...", "primary_bottleneck": "VEC",
+#            "suggestions": [...], "warnings": [...]}
 
-### 三层可信度验证
+# 可信度评级
+from credibility import grade
+g = grade(vendor_ok=True, golden_ok=True, reverse_ok=True, msprof_ok=True)
+# g = {"grade": "...", "level": 2, "reason": "三层验证全通过"}
+```
 
-| 层 | 工具 | 作用 |
-|---|------|------|
-| 性能采集 | 官方 `msprof op` + `perf_summary.py` | 8 个 CSV 硬件指标 |
-| 精度验证 | `framework/common/golden_cpu.h` + `verify.h` | CPU FP32 Golden + L2 误差 |
-| 反向验证 | `framework/templates/REVERSE_KERNEL_GUIDE.md` | 改 kernel 计算证它真在执行 |
+### `framework/common/` Shell 工具
 
-可信度评级（`framework/common/credibility.py`）：
-- 三层全通过 — 数据完全可信
-- 部分通过 — 参考使用
-- 关键验证失败 — 数据不可信
-
-### 性能档位判定
-
-按官方 `.claude/skills/ops-profiling/SKILL.md` §4 规则：
-- 完全达标：实际/理论差距 <20%
-- 有优化空间：20-50%
-- 严重瓶颈：>50%
-
-瓶颈分类（VEC/MTE2/CUBE/SCALAR/BALANCED）+ 自动优化建议来自官方 `optimization_quickref.md`。
-
-### 快速上手
-
-**前置条件**：
-- 已加载 CANN 环境（`source <CANN>/set_env.sh`）
-- 已编译 Direct Invoke 算子：`cd direct && bash build_direct.sh`
-
-**一键测试单算子**：
 ```bash
-bash run_unified.sh silu 65536 --mode raw
-# 自动：编译检查 → msprof 采集 → 归档 → 判定 → 生成报告
-# 输出：reports/unified_silu_<timestamp>.md
+# 采集 + 归档（薄包装）
+bash framework/common/run_msprof.sh <op_name> <binary> [args...]
+
+# 带 tag 区分 custom/official
+ROUND_TAG=custom bash framework/common/run_msprof.sh silu ./build/bin/perf_silu 1024 -t custom
 ```
 
-**一键测试所有算子**：
+### aclnn 二进制 CLI
+
 ```bash
-bash run_unified.sh all
-# 输出：reports/unified_all_<timestamp>.md（含 3 个算子的综合报告）
+./build/bin/perf_<op> <shape_args> [-t custom|official|both] [-i N] [-w M] [-l <vendor_lib>]
 ```
 
-**单独使用各组件**：
+字段:
+- `-t`: 实现选择（默认 official）
+- `-i`: iter 次数（默认 100）
+- `-w`: warmup 次数（默认 10）
+- `-l`: custom 路径，指定 vendor `libcust_opapi.so`
+
+### Direct Invoke 二进制 CLI
+
 ```bash
-# 1. 仅采集（薄包装 msprof + 官方 perf_summary.py）
-bash framework/common/run_msprof.sh silu direct/build/silu/silu_direct 65536 --mode raw
-
-# 2. 解析 summary.txt
-python3 framework/common/parse_summary.py operators/silu/docs/perf/round_001/summary.txt
-
-# 3. 算理论耗时
-python3 framework/common/theoretical_time.py
-
-# 4. 综合判定
-python3 framework/common/judge.py
-
-# 5. 生成报告
-python3 framework/common/unified_report.py --ops silu,layernorm,matmul
+./direct/build/<op>/<op>_direct <shape_args> [-i N] [-w M] [--mode raw|tpipe|verify|all]
 ```
 
-### 目录结构
-
-```
-.claude/                          # 官方 skills/agents（参考标准）
-└── skills/ops-profiling/         # 官方性能采集工作流
-    ├── SKILL.md                  # 6 步工作流 + 判定标准
-    ├── references/               # CSV 字段 + 瓶颈速查
-    └── scripts/perf_summary.py   # 8 CSV 归档 + 摘要生成
-
-asc-devkit/                       # 官方算子示例参考
-
-framework/                        # 我们的可信性 + 判定增量
-├── common/
-│   ├── golden_cpu.h              # CPU FP32 reference
-│   ├── verify.h                  # L2 比对工具
-│   ├── credibility.py            # 可信度评级
-│   ├── theoretical_time.py       # 理论耗时计算 (1.8TB/s / 11.06TOPS)
-│   ├── parse_summary.py          # 解析官方 summary.txt
-│   ├── judge.py                  # 性能档位 + 瓶颈分类 + 建议
-│   ├── unified_report.py         # 综合报告生成器
-│   └── run_msprof.sh             # msprof 采集薄包装
-├── templates/
-│   ├── REVERSE_KERNEL_GUIDE.md   # 反向验证 kernel 编写
-│   └── direct_invoke_template.asc.tmpl
-└── routing/                      # 算子路径分流（规划中）
-
-direct/                           # Direct Invoke 测试（adv_api 算子专用）
-├── silu/   {op_host/, op_kernel/, CMakeLists.txt}
-├── matmul/
-├── layernorm/
-└── build_direct.sh
-
-src/                              # 现有 aclnn perf（TBE 算子专用）
-├── perf_gelu.cpp                 # vendor 路由有效
-├── perf_silu.cpp                 # vendor 无效，建议改用 direct/silu/
-└── ...
-
-operators/                        # 官方约定的性能数据归档
-├── silu/docs/perf/round_NNN/
-│   ├── summary.txt               # 由 perf_summary.py 生成
-│   └── *.csv (8 个)              # 硬件指标原始数据
-└── ...
-
-reports/                          # 统一报告输出
-├── baseline_2026-06-08/          # 改造前基线
-└── unified_*.md                  # 各次评测报告
-```
-
-### 与官方做法的关系
+## 与官方做法的关系
 
 本框架**不重复发明**官方已有的能力：
-- 性能采集 → 直接用 `msprof op` + `perf_summary.py`
-- 瓶颈分类规则 → 直接照搬 `.claude/skills/ops-profiling/SKILL.md`
-- 8 CSV 字段定义 → 用 `references/csv_fields_reference.md`
-- 优化建议 → 用 `references/optimization_quickref.md`
+- 性能采集 → 用 `msprof op` + `perf_summary.py`
+- 瓶颈分类 → 用 `.claude/skills/ops-profiling/SKILL.md` 的规则
+- 8 CSV 字段 → 用 `references/csv_fields_reference.md`
+- 优化速查 → 用 `references/optimization_quickref.md`
 
-我们的**真正增量**：
-1. **CPU Golden 库** — 官方无 CPU reference 实现
-2. **Reverse Kernel 反向验证** — 证 kernel 真在执行（防被路由到官方）
-3. **理论耗时自动计算** — 套官方公式但做成可编程模块
-4. **达标自动判定** — 把官方判定规则做成 Python 可调用模块
-5. **多算子综合报告** — 跨算子横向对比 + 按可信度/性能档位分组
+我们的**真正增量** = Layer 3（可信性验证）+ Layer 4（综合判定）。
 
-## 支持的算子
+## 数据可信度的重要性
 
-| 算子 | 官方 API | 测试 Shape | FLOPs/元素 |
-|------|---------|-----------|-----------|
-| Gelu | aclnnGelu | 1D: 1K ~ 64M | 10 |
-| Silu | aclnnSilu | 1D: 1K ~ 64M | 8 |
-| LayerNorm | aclnnLayerNorm | 2D: 1Kx1K ~ 8Kx4K | 15 |
-| Matmul | aclnnMatmul | MxKxN: 1Kx1Kx1K ~ 8Kx8Kx1K | 2*M*N*K |
+一次评测的真实例子（见 `eval/eval_20260608_165203.md`）：
+
+| 算子 | 表面"成绩" | 真实情况 |
+|------|----------|---------|
+| gelu | 快 11x | kernel 7/7 没执行 |
+| layernorm | 快 170x | kernel 7/7 没执行 |
+| silu | "慢 19000x" (1224ms) | 1224ms 是 launch 失败 host 重试常数 |
+
+我们的 `kernel_verified` + `accuracy_verified` 检查识别出 27/35 数据不可信，避免了基于无效数据的优化决策。
 
 ## 输出格式
 
-### JSON 输出（单次测试）
+### aclnn 二进制单行 JSON
 
 ```json
 {
-  "op_name": "gelu",
-  "shape": "67108864",
-  "elems": 67108864,
-  "avg_ms": 2.0810,
-  "min_ms": 2.0500,
-  "max_ms": 2.1200,
-  "first_call_ms": 2.3000,
-  "iters": 100,
-  "gflops": 645.00,
-  "kernel_verified": true,
+  "op_name": "gelu", "shape": "67108864", "elems": 67108864,
+  "avg_ms": 2.08, "min_ms": 2.05, "max_ms": 2.12, "first_call_ms": 2.30,
+  "iters": 100, "warmup": 10, "gflops": 645.00,
+  "kernel_verified": true, "accuracy_verified": true, "accuracy_l2_ratio": 0.0004,
   "op_type": "custom"
 }
 ```
 
-### Markdown 报告
+### 统一报告 markdown
 
-生成的 `benchmark_report.md` 包含：
-- 各算子性能对比表格
-- 首次调用开销对比
-- 汇总统计
+`reports/unified_<op>_<timestamp>.md` 含 6 章节：总览 / 可信度分组 / 性能档位分组 / 瓶颈分布 / 各算子详细数据 / 数据可信度说明。
 
-## 依赖
+示例：`reports/unified_silu_official_20260608_155222.md`、`reports/compare_silu_20260608_155310.md`
 
-- CANN 9.0.0+
-- CMake 3.16+
-- Python 3.8+
-- nlohmann/json（自动下载）
+## License
 
-## 注意事项
-
-1. **首次运行**：首次调用官方算子可能有 Kernel 编译开销（~400ms），测试框架已包含预热
-2. **环境变量**：确保设置 `ASCEND_HOME_PATH` 或 `ASCEND_TOOLKIT_HOME`
-3. **Vendor 目录**：测试完成后会自动恢复 vendor 目录
+CANN-2.0（见 LICENSE，与 CANN 生态保持一致）

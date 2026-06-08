@@ -12,11 +12,15 @@ CANN 自定义算子与官方算子性能对比测试框架。在 Ascend 910B3 N
 # 构建
 bash build.sh
 
-# 运行完整性能对比（两阶段：vendor 注册 → 自定义 kernel / 卸载 vendor → 官方 kernel）
-python3 run_benchmark.py -i 50 -w 5
+# 单算子统一评测（推荐入口；自动两阶段对比 official vs custom）
+bash run_unified.sh silu 65536 --impl both
 
-# 运行指定算子
-python3 run_benchmark.py --ops gelu,silu -i 50 -w 5
+# 全部已编译算子
+bash run_unified.sh all --impl both
+
+# 跨模型批量评测（vendor 来自外部项目，参见 eval/README.md）
+bash eval/eval_models.sh deepseek-v4-pro
+python3 eval/generate_report.py
 
 # 单独运行测试二进制
 ./build/bin/perf_gelu "67108864" -t official -i 100 -w 10
@@ -43,7 +47,7 @@ bash create_vendors.sh status           # 查看状态
 - **Phase 2 (Official)**：卸载 vendor → 运行 `-t official` → `liboptiling.so` 路由到官方 kernel → NPU 执行
 
 ```
-run_benchmark.py
+run_unified.sh
   ├── VendorManager.install()     → 复制 vendor 到 ${ASCEND_HOME_PATH}/opp/vendors/
   ├── 运行 perf_xxx -t official   → 自定义 kernel 在 NPU 上执行
   ├── VendorManager.uninstall()   → 删除 vendor 目录
@@ -54,12 +58,14 @@ run_benchmark.py
 
 | 文件 | 说明 |
 |------|------|
-| `run_benchmark.py` | 统一编排脚本，两阶段测试 + 报告生成 |
+| `run_unified.sh` | 主入口：单算子统一评测（两阶段 + 综合报告） |
+| `eval/eval_models.sh` | 跨模型批量评测入口（详见 `eval/README.md`） |
 | `create_vendors.sh` | Vendor 安装/卸载/状态管理 |
 | `include/perf_common.h` | 公共工具：NpuTimer、dlopen 工具、Shape 工具、FP16 转换、JSON 输出 |
 | `src/perf_*.cpp` | 各算子测试二进制 |
 | `configs/*.json` | 各算子测试配置（shape、FLOPs 系数） |
-| `reports/benchmark_report.md` | 生成的对比报告 |
+| `framework/common/` | 可信性 + 综合判定模块（详见 `framework/README.md`） |
+| `reports/*.md` | 生成的对比报告 |
 
 ### 外部项目依赖
 
@@ -88,9 +94,6 @@ run_benchmark.py
 # 构建验证工具
 cd build && cmake .. && make -j verify_accuracy
 
-# 一键验证（确定性验证 + 精度验证 + 性能统计）
-bash run_verify.sh gelu,silu,matmul
-
 # 手动验证单个算子
 ./build/bin/verify_accuracy gelu "67108864" /tmp/gelu_official.bin save   # 无 vendor
 bash create_vendors.sh install gelu                                        # 安装 vendor
@@ -101,7 +104,7 @@ bash create_vendors.sh uninstall gelu                                      # 卸
 
 ## 已知问题（2026-06-07 验证）
 
-详见 `reports/vendor_verification_report.md`。
+参考 `eval/eval_20260608_165203.md` 中的可信度筛选结果（27/35 数据被判定不可信）。
 
 | 算子 | vendor 生效？ | 性能数据可信？ | 问题 |
 |------|:----------:|:----------:|------|
